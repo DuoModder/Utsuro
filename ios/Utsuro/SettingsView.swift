@@ -214,15 +214,22 @@ struct JITSettings: View {
 /// Connected controllers, and the touch controls' defaults (each game can override them on its page).
 struct ControllerSettings: View {
     @State private var controllers: [String] = GCController.controllers().map { $0.vendorName ?? "Controller" }
+    @ObservedObject private var steam = SteamControllerSession.shared
+
+    private var allControllers: [String] {
+        controllers + steam.connectedControllers
+    }
     @AppStorage("utsuro.padOpacity") private var padOpacity = 0.7
 
     var body: some View {
         Form {
             Section("Connected") {
-                if controllers.isEmpty {
+                if allControllers.isEmpty {
                     Label("No controller connected", systemImage: "gamecontroller").foregroundStyle(.secondary)
                 } else {
-                    ForEach(controllers, id: \.self) { Label($0, systemImage: "gamecontroller.fill") }
+                    ForEach(Array(allControllers.enumerated()), id: \.offset) { _, name in
+                        Label(name, systemImage: "gamecontroller.fill")
+                    }
                 }
             }
             Section {

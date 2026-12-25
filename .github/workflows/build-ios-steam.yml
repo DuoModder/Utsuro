@@ -1,0 +1,65 @@
+name: Build Utsuro iOS (Steam Controller)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ steam-controller ]
+
+jobs:
+  ios:
+    name: Build Utsuro (iOS)
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout Utsuro
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 26+
+        shell: bash
+        run: |
+          ls -d /Applications/Xcode*.app || true
+          if ls -d /Applications/Xcode_26*.app >/dev/null 2>&1; then
+            xcode_path="$(ls -d /Applications/Xcode_26*.app | tail -n 1)"
+          else
+            xcode_path="$(ls -d /Applications/Xcode*.app | tail -n 1)"
+          fi
+          test -n "$xcode_path"
+          sudo xcode-select --switch "$xcode_path/Contents/Developer"
+          xcodebuild -version
+
+      - name: Install build tools
+        shell: bash
+        run: brew install cmake xcodegen
+
+      - name: Checkout husk-fex (Leviidev/Fathom branch husk-fex)
+        shell: bash
+        run: |
+          git clone --depth 1 --branch husk-fex https://github.com/Leviidev/Fathom.git "$HOME/husk-fex"
+          ls -la "$HOME/husk-fex/runtime/sources/fexcore-darwin"
+
+      - name: Cache FEXCore iOS build
+        uses: actions/cache@v4
+        with:
+          path: build/fex/ios-libs
+          key: ${{ runner.os }}-utsuro-fexcore-ios-husk-fex-v1
+          restore-keys: |
+            ${{ runner.os }}-utsuro-fexcore-ios-
+
+      - name: Build Utsuro iOS IPA
+        shell: bash
+        env:
+          HUSK_FEX_DIR: /Users/runner/husk-fex
+          FEXCORE_SRC: /Users/runner/husk-fex/runtime/sources/fexcore-darwin
+        run: |
+          mkdir -p dist
+          HUSK_FEX_DIR="$HOME/husk-fex" \
+          FEXCORE_SRC="$HOME/husk-fex/runtime/sources/fexcore-darwin" \
+          scripts/package_ipa.sh "$PWD/dist/Utsuro-Steam-iOS-arm64.ipa"
+          ls -lh dist/Utsuro-Steam-iOS-arm64.ipa
+
+      - name: Upload iOS IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Utsuro-Steam-iOS-arm64
+          path: dist/Utsuro-Steam-iOS-arm64.ipa
+          if-no-files-found: error

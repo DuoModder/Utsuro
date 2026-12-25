@@ -50,6 +50,8 @@
 	<array>
 		<string>_remotepairing-pairable-host._tcp</string>
 	</array>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Utsuro uses Bluetooth to connect to a 2026 Steam Controller.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Utsuro uses the local network to pair with this iPhone for JIT, without a computer.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
