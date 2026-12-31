@@ -32,6 +32,9 @@ std::atomic<float> g_mouse_dx {0}, g_mouse_dy {0};
 std::atomic<bool> g_mouse_buttons[3] {};
 std::mutex g_touch_mutex;
 PadState g_touch;
+std::mutex g_steam_mutex;
+PadState g_steam;
+bool g_steam_connected {false};
 
 // macOS virtual key codes.
 enum Key : uint16_t {
@@ -150,6 +153,12 @@ void StartControl(const char* path) {
 void SetTouchPad(const PadState& state) {
     std::scoped_lock lock {g_touch_mutex};
     g_touch = state;
+}
+
+void SetSteamPad(bool connected, const PadState& state) {
+    std::scoped_lock lock {g_steam_mutex};
+    g_steam_connected = connected;
+    g_steam = connected ? state : PadState{};
 }
 
 void KeyEvent(uint16_t key_code, bool down) {
@@ -289,6 +298,16 @@ PadState Poll() {
         if (g_touch.right_x != 0 || g_touch.right_y != 0) { s.right_x = g_touch.right_x; s.right_y = g_touch.right_y; }
         s.left_trigger = std::max(s.left_trigger, g_touch.left_trigger);
         s.right_trigger = std::max(s.right_trigger, g_touch.right_trigger);
+    }
+    {
+        std::scoped_lock lock {g_steam_mutex};
+        if (g_steam_connected) {
+            s.buttons |= g_steam.buttons;
+            if (g_steam.left_x != 0 || g_steam.left_y != 0) { s.left_x = g_steam.left_x; s.left_y = g_steam.left_y; }
+            if (g_steam.right_x != 0 || g_steam.right_y != 0) { s.right_x = g_steam.right_x; s.right_y = g_steam.right_y; }
+            s.left_trigger = std::max(s.left_trigger, g_steam.left_trigger);
+            s.right_trigger = std::max(s.right_trigger, g_steam.right_trigger);
+        }
     }
     ApplyTitleBypass(s);
     ApplyScript(s);

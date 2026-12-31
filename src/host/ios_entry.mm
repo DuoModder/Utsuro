@@ -47,6 +47,15 @@ void utsuro_ios_set_pad(uint32_t buttons, float lx, float ly, float rx, float ry
     utsuro::input::SetTouchPad(s);
 }
 
+/// The 2026 Steam Controller's state (merged independently from the touch pad).
+void utsuro_ios_set_steam_pad(bool connected, uint32_t buttons, float lx, float ly, float rx, float ry, float lt, float rt) {
+    utsuro::input::PadState s;
+    s.buttons = buttons;
+    s.left_x = lx; s.left_y = ly; s.right_x = rx; s.right_y = ry;
+    s.left_trigger = lt; s.right_trigger = rt;
+    utsuro::input::SetSteamPad(connected, s);
+}
+
 /// Boots the title in `dump` (a folder holding Mount/ and EmbeddedXvd/) and runs it until it exits. Blocks: call it from a
 /// thread of its own. `layer` is the CAMetalLayer the frames are presented to.
 int utsuro_ios_run(const char* dump, const char* data_dir, const char* crash_log, void* layer) {

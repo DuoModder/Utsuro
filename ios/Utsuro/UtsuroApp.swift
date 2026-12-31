@@ -39,6 +39,7 @@ struct UtsuroApp: App {
                 .tint(theme.accentColor)
                 .onAppear {
                     Theme.apply(Theme.Appearance.current)
+                    SteamControllerSession.shared.start()
                 }
                 .onChange(of: scenePhase) { phase in
                     // StikDebug, TrollStore and the built-in helper all attach to a running Utsuro and leave it marked as debugged.

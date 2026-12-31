@@ -33,6 +33,8 @@ targets:
         buildPhase: resources
       # The messages the app and its JIT helper exchange.
       - path: UtsuroJITHelper/UtsuroJITMessages.swift
+      # 2026 Steam Controller BLE driver (MIT, vendored SteamControllerKit).
+      - path: ../SteamControllerKit/Sources/SteamControllerKit
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(UTSURO_BUNDLE_IDENTIFIER)
@@ -76,6 +78,8 @@ targets:
           - "ImageIO"
           - "-framework"
           - "GameController"
+          - "-framework"
+          - "CoreBluetooth"
           - "-framework"
           - "AVFoundation"
           - "-framework"

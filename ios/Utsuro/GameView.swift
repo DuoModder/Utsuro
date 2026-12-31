@@ -77,6 +77,7 @@ struct GameScreen: View {
     @State private var flash = false
     /// A physical controller is the player's input when there is one; the touch controls only exist for when there is not.
     @State private var hasController = !GCController.controllers().isEmpty
+    @ObservedObject private var steam = SteamControllerSession.shared
     private let settings: GameSettings
 
     init(game: InstalledGame, onExit: @escaping () -> Void) {
@@ -88,7 +89,7 @@ struct GameScreen: View {
 
     private var showPad: Bool {
         switch settings.touchControls {
-        case .auto: return !hasController
+        case .auto: return !(hasController || steam.hasController)
         case .always: return true
         case .off: return false
         }
@@ -139,6 +140,9 @@ struct GameScreen: View {
         .onReceive(NotificationCenter.default.publisher(for: .GCControllerDidConnect)) { _ in
             hasController = !GCController.controllers().isEmpty
             UtsuroLog.log("input", "controller connected: \(GCController.controllers().compactMap { $0.vendorName }.joined(separator: ", "))")
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .utsuroSteamGuidePressed)) { _ in
+            confirmQuit = true
         }
         .onReceive(NotificationCenter.default.publisher(for: .GCControllerDidDisconnect)) { _ in
             hasController = !GCController.controllers().isEmpty
