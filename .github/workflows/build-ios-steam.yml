@@ -5,10 +5,15 @@ on:
   push:
     branches: [ steam-controller ]
 
+concurrency:
+  group: build-ios-steam-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   ios:
     name: Build Utsuro (iOS)
-    runs-on: macos-latest
+    runs-on: xcode-27
+    timeout-minutes: 180
 
     steps:
       - name: Checkout Utsuro
@@ -18,10 +23,10 @@ jobs:
         shell: bash
         run: |
           ls -d /Applications/Xcode*.app || true
-          if ls -d /Applications/Xcode_26*.app >/dev/null 2>&1; then
-            xcode_path="$(ls -d /Applications/Xcode_26*.app | tail -n 1)"
+          if ls -d /Applications/Xcode_27*.app >/dev/null 2>&1; then
+            xcode_path="$(ls -d /Applications/Xcode_27*.app | sort -V | tail -n 1)"
           else
-            xcode_path="$(ls -d /Applications/Xcode*.app | tail -n 1)"
+            xcode_path="$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)"
           fi
           test -n "$xcode_path"
           sudo xcode-select --switch "$xcode_path/Contents/Developer"
